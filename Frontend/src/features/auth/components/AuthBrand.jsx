@@ -13,7 +13,7 @@ const AuthBrand = () => (
                 <li><span>✓</span> Resume and cover letter written for each role</li>
             </ul>
         </div>
-        <small>Free to use · Built with Gemini</small>
+<small>Free to use · Your data stays private</small>
     </aside>
 )
 
