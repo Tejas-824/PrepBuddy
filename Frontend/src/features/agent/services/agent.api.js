@@ -30,4 +30,38 @@ export const generateCoverLetter = async (reportId) => {
     return response.data
 }
 
-export default api
+// EventSource can't send POST, so read the stream with fetch
+export const submitAnswerStream = async (sessionId, answer, onEvent) => {
+    const res = await fetch(`${import.meta.env.VITE_API_URL}/api/agent/mock-interview/${sessionId}/answer/stream`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answer })
+    })
+
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.message || "Failed to submit.")
+    }
+
+    const reader = res.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ""
+
+    while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+
+        const chunks = buffer.split("\n\n")
+        buffer = chunks.pop()
+
+        for (const chunk of chunks) {
+            const event = chunk.match(/^event: (.*)$/m)?.[1]
+            const data = chunk.match(/^data: (.*)$/m)?.[1]
+            if (event && data) onEvent(event, JSON.parse(data))
+        }
+    }
+}
+
+export default api;

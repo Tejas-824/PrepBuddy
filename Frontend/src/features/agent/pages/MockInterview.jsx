@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react"
 import { useParams, useNavigate } from "react-router-dom"
-import { startMockInterview, submitAnswer } from "../services/agent.api"
+import { startMockInterview, submitAnswerStream } from "../services/agent.api"
 import "./agent.css"
 
 const ScoreRing = ({ score }) => {
@@ -139,22 +139,34 @@ const MockInterview = () => {
         bottomRef.current?.scrollIntoView({ behavior: "smooth" })
     }, [session?.messages, submitting])
 
-    const handleSubmit = async () => {
-        if (!answer.trim() || submitting) return
-        setSubmitting(true)
-        setShowHint(false)
-        try {
-            const data = await submitAnswer(session._id, answer.trim())
-            setSession(data.session)
-            setAnswer("")
-            if (data.isCompleted) setSummary(data.summary)
-        } catch (err) {
-            setError(err.response?.data?.message || "Failed to submit.")
-        } finally {
-            setSubmitting(false)
-        }
+const handleSubmit = async () => {
+    if (!answer.trim() || submitting) return
+    const text = answer.trim()
+    setSubmitting(true)
+    setShowHint(false)
+    try {
+        await submitAnswerStream(session._id, text, (event, data) => {
+            // Show the user's answer + AI feedback as soon as it arrives
+            if (event === "evaluation") {
+                setSession(prev => ({
+                    ...prev,
+                    messages: [...prev.messages, { role: "user", content: text, evaluation: data }]
+                }))
+                setAnswer("")
+            }
+            // Final state from the server (next question or summary)
+            if (event === "done") {
+                setSession(data.session)
+                if (data.summary) setSummary(data.summary)
+            }
+            if (event === "error") setError(data.message)
+        })
+    } catch (err) {
+        setError(err.message || "Failed to submit.")
+    } finally {
+        setSubmitting(false)
     }
-
+}
     const handleKeyDown = (e) => {
         if (e.key === "Enter" && e.ctrlKey) handleSubmit()
     }

@@ -226,11 +226,118 @@ async function generateCoverLetterController(req, res) {
     }
 }
 
+// Streams progress to the client: evaluation first, then next question
+async function submitAnswerStreamController(req, res) {
+    const send = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+
+    try {
+        const { sessionId } = req.params
+        const { answer } = req.body
+
+        if (!answer?.trim()) return res.status(400).json({ message: "Answer is required." })
+
+        const session = await MockInterviewModel.findOne({ _id: sessionId, user: req.user.id }).populate("interviewReport")
+        if (!session) return res.status(404).json({ message: "Session not found." })
+        if (session.status === "completed") return res.status(400).json({ message: "Interview already completed." })
+
+        const report = session.interviewReport
+        const lastAgentMessage = [...session.messages].reverse().find(m => m.role === "agent")
+        if (!lastAgentMessage) return res.status(400).json({ message: "No question found to answer." })
+
+        // Open the SSE stream
+        res.setHeader("Content-Type", "text/event-stream")
+        res.setHeader("Cache-Control", "no-cache")
+        res.setHeader("Connection", "keep-alive")
+        res.flushHeaders()
+
+        const evaluation = await agentEvaluateAnswer({
+            question: lastAgentMessage.content,
+            answer: answer.trim(),
+            jobDescription: report.jobDescription,
+            questionType: lastAgentMessage.questionMeta?.questionType || "general",
+            topic: lastAgentMessage.questionMeta?.topic || "General"
+        })
+
+        session.messages.push({
+            role: "user",
+            content: answer.trim(),
+            evaluation: {
+                score: evaluation.score,
+                feedback: evaluation.feedback,
+                strongAnswerExample: evaluation.strongAnswerExample,
+                keyPointsCovered: evaluation.keyPointsCovered,
+                keyPointsMissed: evaluation.keyPointsMissed
+            }
+        })
+
+        // Client can show feedback now while the next AI call runs
+        send("evaluation", evaluation)
+
+        const conversationHistory = session.messages.map(m => ({ role: m.role, content: m.content }))
+
+        if (session.currentQuestionNumber >= session.totalQuestions) {
+            const allEvaluations = session.messages
+                .filter(m => m.role === "user" && m.evaluation)
+                .map(m => ({
+                    score: m.evaluation.score,
+                    topic: session.messages[session.messages.indexOf(m) - 1]?.questionMeta?.topic || "General"
+                }))
+
+            const summary = await agentGenerateInterviewSummary({
+                jobDescription: report.jobDescription,
+                conversationHistory,
+                evaluations: allEvaluations
+            })
+
+            session.summary = summary
+            session.status = "completed"
+            await session.save()
+            send("done", { session, summary })
+        } else {
+            const nextQuestionNumber = session.currentQuestionNumber + 1
+
+            const nextQuestion = await agentGenerateNextQuestion({
+                resume: report.resume,
+                selfDescription: report.selfDescription,
+                jobDescription: report.jobDescription,
+                conversationHistory,
+                questionNumber: nextQuestionNumber,
+                totalQuestions: session.totalQuestions
+            })
+
+            session.messages.push({
+                role: "agent",
+                content: nextQuestion.question,
+                questionMeta: {
+                    questionType: nextQuestion.questionType,
+                    topic: nextQuestion.topic,
+                    difficulty: nextQuestion.difficulty,
+                    hint: nextQuestion.hint
+                }
+            })
+
+            session.currentQuestionNumber = nextQuestionNumber
+            await session.save()
+            send("done", { session })
+        }
+
+        res.end()
+    } catch (error) {
+        console.error("STREAM ANSWER ERROR:", error)
+        if (res.headersSent) {
+            send("error", { message: error.message || "Internal server error" })
+            return res.end()
+        }
+        return res.status(500).json({ message: error.message || "Internal server error" })
+    }
+}
+
 module.exports = {
     startMockInterviewController,
     submitAnswerController,
     getMockInterviewSessionController,
     getSessionsByReportController,
     buildResumeController,
-    generateCoverLetterController
+    generateCoverLetterController,
+    submitAnswerStreamController
 }
