@@ -2,9 +2,11 @@ const express = require("express")
 const { authUser } = require("../middlewares/auth.middleware")
 const interviewController = require("../controllers/interview.controller")
 const upload = require("../middlewares/file.middleware")
+const { validateIdParam } = require("../middlewares/objectId.middleware")
 
 const interviewRouter = express.Router()
 
+interviewRouter.param("interviewId", validateIdParam)
 
 interviewRouter.post(
     "/",
