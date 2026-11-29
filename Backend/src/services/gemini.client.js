@@ -9,6 +9,13 @@ const MAX_RETRIES = 2
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
+// One friendly error for every AI failure, so users never see raw API errors
+function aiUnavailable() {
+    const err = new Error("The AI is busy right now. Please try again in a moment.")
+    err.status = 503
+    return err
+}
+
 // Retry only on rate limit / overload so we don't waste the free quota
 async function generate(params) {
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
@@ -20,10 +27,13 @@ async function generate(params) {
             })
         } catch (err) {
             const retryable = [429, 500, 503].includes(err.status)
-            if (!retryable || attempt === MAX_RETRIES) throw err
+            if (!retryable || attempt === MAX_RETRIES) {
+                console.error("Gemini error:", err.status, err.message)
+                throw aiUnavailable()
+            }
             await sleep(1000 * 2 ** attempt)
         }
     }
 }
 
-module.exports = { generate }
+module.exports = { generate, aiUnavailable }

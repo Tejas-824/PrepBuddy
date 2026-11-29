@@ -61,7 +61,10 @@ Job Description: ${jobDescription}
 
     if (!text) throw new Error("AI did not return interview report.")
 
-    return JSON.parse(text)
+    const data = JSON.parse(text)
+// Mongoose rejects scores outside 0-100, so clamp the AI value
+data.matchScore = Math.min(100, Math.max(0, Math.round(Number(data.matchScore) || 0)))
+return data
 }
 
 // Same input within 24h returns the cached report (saves free quota)

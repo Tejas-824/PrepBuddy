@@ -28,21 +28,37 @@ async function generateInterviewReportController(req, res) {
                 return res.status(400).json({ message: "Only PDF files are allowed." })
             }
 
-            const parsedPdf = await pdfParse(req.file.buffer)
-            resumeText = parsedPdf?.text?.trim() || ""
+            try {
+                const parsedPdf = await pdfParse(req.file.buffer)
+                resumeText = parsedPdf?.text?.trim() || ""
+            } catch {
+                return res.status(400).json({ message: "Could not read this PDF. Try another file." })
+            }
+        }
+
+        // Cap sizes so a huge input can't burn the free AI quota
+        const cleanResume = resumeText.slice(0, 15000)
+        const cleanSelf = selfDescription.trim().slice(0, 2000)
+        const cleanJob = jobDescription.trim().slice(0, 5000)
+
+        // Guard: never ask the AI to invent a plan from an empty or image-only PDF
+        if (`${cleanResume} ${cleanSelf}`.trim().length < 100) {
+            return res.status(400).json({
+                message: "We couldn't read enough text from your resume. Upload a text-based PDF or write a longer self-description."
+            })
         }
 
         const interViewReportByAi = await aiService.generateInterviewReport({
-            resume: resumeText,
-            selfDescription: selfDescription.trim(),
-            jobDescription: jobDescription.trim()
+            resume: cleanResume,
+            selfDescription: cleanSelf,
+            jobDescription: cleanJob
         })
 
         const interviewReport = await interviewReportModel.create({
             user: req.user.id,
-            resume: resumeText,
-            selfDescription: selfDescription.trim(),
-            jobDescription: jobDescription.trim(),
+            resume: cleanResume,
+            selfDescription: cleanSelf,
+            jobDescription: cleanJob,
             ...interViewReportByAi
         })
 
@@ -52,7 +68,7 @@ async function generateInterviewReportController(req, res) {
         })
     } catch (error) {
         console.log("INTERVIEW ERROR:", error)
-        return res.status(500).json({ message: error.message || "Internal server error" })
+        return res.status(error.status || 500).json({ message: error.message || "Internal server error" })
     }
 }
 

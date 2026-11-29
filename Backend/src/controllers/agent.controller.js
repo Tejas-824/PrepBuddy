@@ -57,7 +57,7 @@ async function startMockInterviewController(req, res) {
         return res.status(201).json({ message: "Mock interview started.", session })
     } catch (error) {
         console.error("START MOCK INTERVIEW ERROR:", error)
-        return res.status(500).json({ message: error.message || "Internal server error" })
+return res.status(error.status || 500).json({ message: error.message || "Internal server error" })
     }
 }
 
@@ -158,7 +158,7 @@ async function submitAnswerController(req, res) {
         }
     } catch (error) {
         console.error("SUBMIT ANSWER ERROR:", error)
-        return res.status(500).json({ message: error.message || "Internal server error" })
+return res.status(error.status || 500).json({ message: error.message || "Internal server error" })
     }
 }
 
@@ -203,7 +203,7 @@ async function buildResumeController(req, res) {
         return res.status(200).json({ message: "Resume built successfully.", resumeData })
     } catch (error) {
         console.error("BUILD RESUME ERROR:", error)
-        return res.status(500).json({ message: error.message || "Internal server error" })
+return res.status(error.status || 500).json({ message: error.message || "Internal server error" })
     }
 }
 
@@ -222,7 +222,7 @@ async function generateCoverLetterController(req, res) {
         return res.status(200).json({ message: "Cover letter generated successfully.", coverLetter })
     } catch (error) {
         console.error("COVER LETTER ERROR:", error)
-        return res.status(500).json({ message: error.message || "Internal server error" })
+return res.status(error.status || 500).json({ message: error.message || "Internal server error" })
     }
 }
 
