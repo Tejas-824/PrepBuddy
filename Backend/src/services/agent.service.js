@@ -55,7 +55,7 @@ const generateSummaryTool = {
 
 async function callWithTool(prompt, tool) {
     try {
-        const response = await ai.models.generateContent({
+        const response = await generate({
             contents: prompt,
             config: {
                 tools: [{ functionDeclarations: [tool] }],
@@ -234,7 +234,7 @@ Instructions:
 
 Return complete resume as JSON.`
 
-    const response = await ai.models.generateContent({
+    const response = await generate({
         contents: prompt,
         config: {
             responseMimeType: "application/json",
@@ -284,7 +284,7 @@ Use keywords from the job naturally.
 
 Return as JSON.`
 
-    const response = await ai.models.generateContent({
+    const response = await generate({
         contents: prompt,
         config: {
             responseMimeType: "application/json",

@@ -123,7 +123,9 @@ const MockInterview = () => {
     const [summary, setSummary] = useState(null)
     const bottomRef = useRef(null)
     const [listening, setListening] = useState(false)
-const recognitionRef = useRef(null)
+    const [micError, setMicError] = useState("")
+
+   const recognitionRef = useRef(null)
 
 // Appends spoken text to the answer box
 const toggleMic = () => {
@@ -131,6 +133,7 @@ const toggleMic = () => {
         recognitionRef.current?.stop()
         return
     }
+    setMicError("")
     const rec = new SpeechRecognition()
     rec.lang = "en-US"
     rec.continuous = true
@@ -140,7 +143,17 @@ const toggleMic = () => {
         setAnswer(prev => (prev ? prev + " " : "") + text.trim())
     }
     rec.onend = () => setListening(false)
-    rec.onerror = () => setListening(false)
+    rec.onerror = (e) => {
+    const messages = {
+        "not-allowed": "Microphone is blocked. Click the lock icon in the address bar and allow the microphone.",
+        "service-not-allowed": "Microphone is blocked. Click the lock icon in the address bar and allow the microphone.",
+        "no-speech": "No speech detected. Try again.",
+        "audio-capture": "No microphone found.",
+        "network": "Voice needs internet. Use Chrome or Edge (Brave blocks it)."
+    }
+    setMicError(messages[e.error] || `Voice error: ${e.error}`)
+    setListening(false)
+}
     recognitionRef.current = rec
     rec.start()
     setListening(true)
@@ -356,8 +369,8 @@ const handleSubmit = async () => {
                                 }
                             </button>
                         </div>
-        <p className="mock-input-hint">
-    {listening ? "🎙️ Listening... click the mic to stop" : "Type or use the mic · Ctrl+Enter to send · Use real examples"}
+<p className="mock-input-hint">
+    {micError || (listening ? "🎙️ Listening... click the mic to stop" : "Type or use the mic · Ctrl+Enter to send · Use real examples")}
 </p>
                     </div>
                 </div>
