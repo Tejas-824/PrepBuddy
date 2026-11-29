@@ -1,9 +1,8 @@
 // services/ai.service.js
 
-const { GoogleGenAI } = require("@google/genai")
 const { z } = require("zod")
 const { zodToJsonSchema } = require("zod-to-json-schema")
-
+const { cached, makeKey } = require("./cache.service")
 const { generate } = require("./gemini.client")
 
 const interviewReportSchema = z.object({
@@ -38,7 +37,7 @@ const interviewReportSchema = z.object({
     title: z.string()
 })
 
-const generateInterviewReport = async ({ resume, selfDescription, jobDescription }) => {
+const generateReportFromAI = async ({ resume, selfDescription, jobDescription }) => {
     const prompt = `
 Generate a detailed interview preparation report.
 
@@ -47,7 +46,7 @@ Self Description: ${selfDescription || "Not provided"}
 Job Description: ${jobDescription}
 `
 
-    const response = await ai.models.generateContent({
+    const response = await generate({
         contents: prompt,
         config: {
             responseMimeType: "application/json",
@@ -64,6 +63,10 @@ Job Description: ${jobDescription}
 
     return JSON.parse(text)
 }
+
+// Same input within 24h returns the cached report (saves free quota)
+const generateInterviewReport = (input) =>
+    cached(makeKey("report", input), 60 * 60 * 24, () => generateReportFromAI(input))
 
 module.exports = {
     generateInterviewReport
