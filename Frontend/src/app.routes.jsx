@@ -7,6 +7,7 @@ import Interview from "./features/interview/pages/Interview"
 import MockInterview from "./features/agent/pages/MockInterview"
 import ResumeBuilder from "./features/agent/pages/ResumeBuilder"
 import CoverLetter from "./features/agent/pages/CoverLetter"
+import Progress from "./features/agent/pages/Progress"
 
 export const router = createBrowserRouter([
     { path: "/login", element: <Login /> },
@@ -16,5 +17,6 @@ export const router = createBrowserRouter([
 
     { path: "/mock-interview/:reportId", element: <Protected><MockInterview /></Protected> },
     { path: "/resume-builder/:reportId", element: <Protected><ResumeBuilder /></Protected> },
-    { path: "/cover-letter/:reportId", element: <Protected><CoverLetter /></Protected> }
+    { path: "/cover-letter/:reportId", element: <Protected><CoverLetter /></Protected> },
+    { path: "/progress", element: <Protected><Progress /></Protected> }
 ])

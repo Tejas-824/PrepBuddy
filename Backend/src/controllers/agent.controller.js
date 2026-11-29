@@ -332,6 +332,20 @@ async function submitAnswerStreamController(req, res) {
     }
 }
 
+// All completed sessions for the dashboard, oldest first
+async function getProgressHistoryController(req, res) {
+    try {
+        const sessions = await MockInterviewModel.find({ user: req.user.id, status: "completed" })
+            .sort({ createdAt: 1 })
+            .select("summary.overallScore createdAt interviewReport")
+            .populate("interviewReport", "title")
+        return res.status(200).json({ sessions })
+    } catch (error) {
+        console.error("PROGRESS HISTORY ERROR:", error)
+        return res.status(500).json({ message: error.message || "Internal server error" })
+    }
+}
+
 module.exports = {
     startMockInterviewController,
     submitAnswerController,
@@ -339,5 +353,6 @@ module.exports = {
     getSessionsByReportController,
     buildResumeController,
     generateCoverLetterController,
-    submitAnswerStreamController
+    submitAnswerStreamController,
+    getProgressHistoryController,
 }

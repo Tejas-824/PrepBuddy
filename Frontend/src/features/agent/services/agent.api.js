@@ -64,4 +64,9 @@ export const submitAnswerStream = async (sessionId, answer, onEvent) => {
     }
 }
 
+export const getProgressHistory = async () => {
+    const response = await api.get("/api/agent/mock-interview/history")
+    return response.data
+}
+
 export default api;

@@ -7,7 +7,8 @@ const {
     getSessionsByReportController,
     buildResumeController,
     generateCoverLetterController,
-    submitAnswerStreamController
+    submitAnswerStreamController,
+    getProgressHistoryController,
 } = require("../controllers/agent.controller")
 
 const agentRouter = express.Router()
@@ -17,6 +18,7 @@ agentRouter.post("/mock-interview/start/:reportId", authUser, startMockInterview
 agentRouter.post("/mock-interview/:sessionId/answer", authUser, submitAnswerController)
 agentRouter.get("/mock-interview/:sessionId", authUser, getMockInterviewSessionController)
 agentRouter.get("/mock-interview/report/:reportId/sessions", authUser, getSessionsByReportController)
+agentRouter.get("/mock-interview/history", authUser, getProgressHistoryController)
 agentRouter.post("/mock-interview/:sessionId/answer/stream", authUser, submitAnswerStreamController)
 
 // Resume Builder

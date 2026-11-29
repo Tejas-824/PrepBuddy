@@ -49,7 +49,10 @@ const Home = () => {
             <header className='page-header'>
                 <div className='page-header__top'>
                     <span className='page-header__tag'>AI Powered Interview Prep</span>
-                    <button onClick={handleLogout} className='logout-btn'>Logout</button>
+                    <div style={{ display: "flex", gap: 10 }}>
+    <button onClick={() => navigate("/progress")} className='logout-btn'>My Progress</button>
+    <button onClick={handleLogout} className='logout-btn'>Logout</button>
+</div>
                 </div>
                 <h1>Create Your Custom <span className='highlight'>Interview Plan</span></h1>
                 <p>Let our AI analyze the job requirements and your profile to build a personalized interview strategy.</p>
