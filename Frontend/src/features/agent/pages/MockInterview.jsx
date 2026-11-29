@@ -3,6 +3,8 @@ import { useParams, useNavigate } from "react-router-dom"
 import { startMockInterview, submitAnswerStream } from "../services/agent.api"
 import "./agent.css"
 
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+
 const ScoreRing = ({ score }) => {
     const color = score >= 8 ? "#16a34a" : score >= 6 ? "#d97706" : "#dc2626"
     return (
@@ -120,6 +122,32 @@ const MockInterview = () => {
     const [showHint, setShowHint] = useState(false)
     const [summary, setSummary] = useState(null)
     const bottomRef = useRef(null)
+    const [listening, setListening] = useState(false)
+const recognitionRef = useRef(null)
+
+// Appends spoken text to the answer box
+const toggleMic = () => {
+    if (listening) {
+        recognitionRef.current?.stop()
+        return
+    }
+    const rec = new SpeechRecognition()
+    rec.lang = "en-US"
+    rec.continuous = true
+    rec.interimResults = false
+    rec.onresult = (e) => {
+        const text = Array.from(e.results).slice(e.resultIndex).map(r => r[0].transcript).join(" ")
+        setAnswer(prev => (prev ? prev + " " : "") + text.trim())
+    }
+    rec.onend = () => setListening(false)
+    rec.onerror = () => setListening(false)
+    recognitionRef.current = rec
+    rec.start()
+    setListening(true)
+}
+
+// Stop the mic if the user leaves the page
+useEffect(() => () => recognitionRef.current?.stop(), [])
 
     useEffect(() => {
         const init = async () => {
@@ -140,6 +168,7 @@ const MockInterview = () => {
     }, [session?.messages, submitting])
 
 const handleSubmit = async () => {
+    recognitionRef.current?.stop()
     if (!answer.trim() || submitting) return
     const text = answer.trim()
     setSubmitting(true)
@@ -300,6 +329,20 @@ const handleSubmit = async () => {
                                 disabled={submitting}
                                 className="mock-textarea"
                             />
+
+                            {SpeechRecognition && (
+    <button
+        type="button"
+        onClick={toggleMic}
+        disabled={submitting}
+        className={`mock-mic-btn ${listening ? "mock-mic-btn--on" : ""}`}
+        title={listening ? "Stop recording" : "Answer with voice"}
+    >
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-14 0m7 7v3m-4 0h8M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3z" />
+        </svg>
+    </button>
+)}
                             <button
                                 onClick={handleSubmit}
                                 disabled={submitting || !answer.trim()}
@@ -313,7 +356,9 @@ const handleSubmit = async () => {
                                 }
                             </button>
                         </div>
-                        <p className="mock-input-hint">Ctrl+Enter to submit · Be specific and use real examples</p>
+        <p className="mock-input-hint">
+    {listening ? "🎙️ Listening... click the mic to stop" : "Type or use the mic · Ctrl+Enter to send · Use real examples"}
+</p>
                     </div>
                 </div>
             )}
