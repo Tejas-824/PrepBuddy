@@ -1,4 +1,4 @@
-import { getAllInterviewReports, generateInterviewReport, getInterviewReportById } from "../services/interview.api"
+import { getAllInterviewReports, generateInterviewReport, getInterviewReportById, deleteInterviewReport } from "../services/interview.api"
 import { useContext, useEffect } from "react"
 import { InterviewContext } from "../interview.context"
 import { useParams } from "react-router"
@@ -61,6 +61,11 @@ export const useInterview = () => {
         return response?.interviewReports || []
     }
 
+    const deleteReport = async (id) => {
+    await deleteInterviewReport(id)
+    setReports(prev => prev.filter(r => r._id !== id))
+}
+
     useEffect(() => {
         if (interviewId) {
             getReportById(interviewId)
@@ -69,5 +74,5 @@ export const useInterview = () => {
         }
     }, [interviewId])
 
-    return { loading, report, reports, generateReport, getReportById, getReports }
+return { loading, report, reports, generateReport, getReportById, getReports, deleteReport }
 }

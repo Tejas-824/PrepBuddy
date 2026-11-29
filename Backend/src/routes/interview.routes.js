@@ -25,4 +25,10 @@ interviewRouter.get(
     interviewController.getAllInterviewReportsController
 )
 
+interviewRouter.delete(
+    "/report/:interviewId",
+    authUser,
+    interviewController.deleteInterviewReportController
+)
+
 module.exports = interviewRouter

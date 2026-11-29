@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router'
 const MAX_FILE_SIZE = 3 * 1024 * 1024
 
 const Home = () => {
-    const { loading, generateReport, reports } = useInterview()
+    const { loading, generateReport, reports, deleteReport } = useInterview()
     const { handleLogout } = useAuth()
     const [jobDescription, setJobDescription] = useState("")
     const [selfDescription, setSelfDescription] = useState("")
@@ -44,6 +44,16 @@ const Home = () => {
     }
 
     const handleDragOver = (e) => { e.preventDefault(); setDragging(true) }
+
+    const handleDelete = async (e, id) => {
+    e.stopPropagation() // don't open the plan when clicking delete
+    if (!window.confirm("Delete this plan and its mock interviews? This cannot be undone.")) return
+    try {
+        await deleteReport(id)
+    } catch {
+        setError("Could not delete the plan. Please try again.")
+    }
+}
 
     const handleGenerateReport = async () => {
         setError("")
@@ -224,7 +234,10 @@ const Home = () => {
                                     <h3>{report.title || 'Untitled Position'}</h3>
                                     <p className={`match-score ${report.matchScore >= 80 ? 'score--high' : report.matchScore >= 60 ? 'score--mid' : 'score--low'}`}>{report.matchScore}% match</p>
                                 </div>
-                                <p className='report-meta'>Created on {new Date(report.createdAt).toLocaleDateString()}</p>
+                                <div className='report-item__bottom'>
+    <p className='report-meta'>Created on {new Date(report.createdAt).toLocaleDateString()}</p>
+    <button className='report-delete' onClick={(e) => handleDelete(e, report._id)}>Delete</button>
+</div>
                             </li>
                         ))}
                     </ul>

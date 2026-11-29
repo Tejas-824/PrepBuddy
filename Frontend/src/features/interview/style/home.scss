@@ -672,3 +672,26 @@
   .topbar { margin: 0 -14px 24px; }
   .topbar__inner { padding: 12px 14px; }
 }
+
+.report-item__bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+
+  .report-meta { margin: 0; }
+}
+
+.report-delete {
+  background: none;
+  border: 1px solid transparent;
+  color: #9ca3af;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s ease;
+
+  &:hover { color: #dc2626; background: #fee2e2; border-color: #fecaca; }
+}

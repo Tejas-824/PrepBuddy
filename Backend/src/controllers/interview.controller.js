@@ -1,6 +1,8 @@
 const pdfParse = require("pdf-parse")
 const aiService = require("../services/ai.service")
 const interviewReportModel = require("../models/interviewReport.model")
+const mongoose = require("mongoose")
+const MockInterviewModel = require("../models/mockInterview.model")
 
 async function generateInterviewReportController(req, res) {
     try {
@@ -95,8 +97,30 @@ async function getAllInterviewReportsController(req, res) {
     }
 }
 
+// Deletes a plan and every mock interview session linked to it
+async function deleteInterviewReportController(req, res) {
+    try {
+        const { interviewId } = req.params
+        if (!mongoose.isValidObjectId(interviewId)) {
+            return res.status(404).json({ message: "Interview report not found." })
+        }
+
+        // user check makes sure people can only delete their own data
+        const report = await interviewReportModel.findOneAndDelete({ _id: interviewId, user: req.user.id })
+        if (!report) return res.status(404).json({ message: "Interview report not found." })
+
+        await MockInterviewModel.deleteMany({ interviewReport: interviewId, user: req.user.id })
+
+        return res.status(200).json({ message: "Interview plan deleted." })
+    } catch (error) {
+        console.log("DELETE REPORT ERROR:", error)
+        return res.status(500).json({ message: error.message || "Internal server error" })
+    }
+}
+
 module.exports = {
     generateInterviewReportController, 
     getInterviewReportByIdController,
-    getAllInterviewReportsController
+    getAllInterviewReportsController,
+    deleteInterviewReportController
 }

@@ -27,4 +27,9 @@ export const getAllInterviewReports = async () => {
     return response.data
 }
 
-export default api
+export const deleteInterviewReport = async (interviewId) => {
+    const response = await api.delete(`/api/interview/report/${interviewId}`)
+    return response.data
+}
+
+export default api;
