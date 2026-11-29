@@ -1,17 +1,12 @@
 const express = require("express")
 const { authUser } = require("../middlewares/auth.middleware")
-const {
-    startMockInterviewController,
-    submitAnswerController,
-    getMockInterviewSessionController,
-    getSessionsByReportController,
-    buildResumeController,
-    generateCoverLetterController,
-    submitAnswerStreamController,
-    getProgressHistoryController,
-} = require("../controllers/agent.controller")
+const { startMockInterviewController, submitAnswerController, getMockInterviewSessionController, getSessionsByReportController, buildResumeController, generateCoverLetterController, submitAnswerStreamController, getProgressHistoryController,} = require("../controllers/agent.controller")
+const { validateIdParam } = require("../middlewares/objectId.middleware")
 
 const agentRouter = express.Router()
+
+agentRouter.param("reportId", validateIdParam)
+agentRouter.param("sessionId", validateIdParam)
 
 // Mock Interview
 agentRouter.post("/mock-interview/start/:reportId", authUser, startMockInterviewController)
