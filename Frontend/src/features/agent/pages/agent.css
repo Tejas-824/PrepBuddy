@@ -1019,3 +1019,66 @@
 @media (max-width: 640px) {
     .progress-stats { grid-template-columns: 1fr 1fr; }
 }
+
+/* ─── PRINT: clean, ATS-friendly resume ────────────────────────────────────── */
+
+@page { size: A4; margin: 0; } /* margin 0 also hides the browser's URL header/footer */
+
+@media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+    body, .agent-page { background: #ffffff !important; }
+        html, body { margin: 0 !important; height: auto !important; }
+    .agent-page { min-height: 0 !important; height: auto !important; }
+    .agent-page__body { padding: 12mm 14mm 0 !important; max-width: none; }
+    .resume-wrap { max-width: none; }
+
+    /* Hide everything that is not the resume itself */
+    .resume-topbar, .ats-tips, .agent-header { display: none !important; }
+
+    .resume-card { border: none; box-shadow: none; border-radius: 0; overflow: visible; }
+
+    .resume-card__header { background: none; padding: 0 0 8px; border-bottom: 1.5px solid #111827; text-align: center; }
+    .resume-name { font-size: 22pt; color: #111827; margin: 0 0 2px; }
+    .resume-role { font-size: 11pt; color: #111827; margin: 0 0 4px; }
+    .resume-contact { justify-content: center; font-size: 9.5pt; color: #111827; gap: 14px; }
+
+    .resume-card__body { padding: 10px 0 0; }
+    .resume-sec { margin-bottom: 12px; }
+    .resume-section-header { margin-bottom: 6px; padding-bottom: 3px; border-bottom: 1px solid #111827; }
+    .resume-section-title { font-size: 10pt; color: #111827; letter-spacing: 0.08em; }
+    .resume-summary { font-size: 9.5pt; color: #111827; line-height: 1.5; }
+
+    /* Skills as plain text separated by dots, not colored pills */
+    .resume-skills { display: block; }
+    .resume-skill-tag {
+        display: inline !important;
+        background: none !important;
+        border: none !important;
+        padding: 0 !important;
+        color: #111827 !important;
+        font-size: 9.5pt !important;
+        font-weight: 400 !important;
+    }
+    .resume-skill-tag:not(:last-child)::after { content: "  •  "; }
+
+    /* Experience */
+    .resume-exp { border-left: none; padding-left: 0; margin-bottom: 10px; break-inside: avoid; }
+    .resume-exp__title { font-size: 10pt; color: #111827; }
+    .resume-exp__company { font-size: 9.5pt; color: #374151; }
+    .resume-exp__duration { font-size: 9pt; color: #374151; }
+    .resume-exp__list li { font-size: 9.5pt; color: #111827; line-height: 1.45; }
+    .resume-exp__list li::before { color: #111827; }
+
+    /* Projects: plain blocks, not cards */
+    .resume-projects { display: block; }
+    .resume-project { background: none; border: none; padding: 0; margin-bottom: 8px; break-inside: avoid; }
+    .resume-project__name { font-size: 10pt; color: #111827; }
+    .resume-project__desc, .resume-project__impact { font-size: 9.5pt; color: #111827; font-weight: 400; }
+    .resume-project__tech span { border: none; padding: 0 6px 0 0; font-size: 9pt; color: #374151; }
+
+    /* Education */
+    .resume-edu { break-inside: avoid; }
+    .resume-edu__degree { font-size: 10pt; color: #111827; }
+    .resume-edu__inst, .resume-edu__year { font-size: 9pt; color: #374151; }
+}
