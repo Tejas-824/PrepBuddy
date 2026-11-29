@@ -16,10 +16,10 @@ const agentRouter = express.Router()
 // Mock Interview
 agentRouter.post("/mock-interview/start/:reportId", authUser, startMockInterviewController)
 agentRouter.post("/mock-interview/:sessionId/answer", authUser, submitAnswerController)
+agentRouter.post("/mock-interview/:sessionId/answer/stream", authUser, submitAnswerStreamController)
+agentRouter.get("/mock-interview/history", authUser, getProgressHistoryController)
 agentRouter.get("/mock-interview/:sessionId", authUser, getMockInterviewSessionController)
 agentRouter.get("/mock-interview/report/:reportId/sessions", authUser, getSessionsByReportController)
-agentRouter.get("/mock-interview/history", authUser, getProgressHistoryController)
-agentRouter.post("/mock-interview/:sessionId/answer/stream", authUser, submitAnswerStreamController)
 
 // Resume Builder
 agentRouter.post("/resume/:reportId", authUser, buildResumeController)
