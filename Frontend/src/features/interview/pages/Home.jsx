@@ -42,20 +42,20 @@ const Home = () => {
         if (data?._id) navigate(`/interview/${data._id}`)
     }
 
-    if (loading) return <main className='loading-screen'><h1>Loading Please wait...</h1></main>
+    if (loading) return <main className='loading-screen'><h1>Creating your plan, this can take a few seconds...</h1></main>
 
     return (
         <div className='home-page'>
             <header className='page-header'>
                 <div className='page-header__top'>
-                    <span className='page-header__tag'>AI Powered Interview Prep</span>
+                    <span className='page-header__tag'>Your Free AI Interview Coach</span>
                     <div style={{ display: "flex", gap: 10 }}>
     <button onClick={() => navigate("/progress")} className='logout-btn'>My Progress</button>
     <button onClick={handleLogout} className='logout-btn'>Logout</button>
 </div>
                 </div>
-                <h1>Create Your Custom <span className='highlight'>Interview Plan</span></h1>
-                <p>Let our AI analyze the job requirements and your profile to build a personalized interview strategy.</p>
+                <h1>Get Ready for Your <span className='highlight'>Next Interview</span></h1>
+                <p>Paste a job post and upload your resume. You get practice questions, a day-by-day study plan, and a live mock interview with feedback.</p>
             </header>
 
             <div className='interview-card'>
@@ -70,15 +70,15 @@ const Home = () => {
                                     </svg>
                                 </span>
                                 <div>
-                                    <h2>Target Job Description</h2>
-                                    <p className='panel__subtext'>Paste the role details for better interview analysis.</p>
+                                    <h2>The Job You Want</h2>
+                                    <p className='panel__subtext'>Copy the job post from LinkedIn or any job site and paste it here.</p>
                                 </div>
                             </div>
                             <span className='badge badge--required'>Required</span>
                         </div>
                         <textarea value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} className='panel__textarea' placeholder={`Paste the full job description here...`} maxLength={5000} />
                         <div className='panel__bottom'>
-                            <span className='helper-text'>Detailed job descriptions give more accurate results.</span>
+                            <span className='helper-text'>The more detail you paste, the better your questions.</span>
                             <div className='char-counter'>{jobDescription.length} / 5000 chars</div>
                         </div>
                     </div>
@@ -95,8 +95,8 @@ const Home = () => {
                                     </svg>
                                 </span>
                                 <div>
-                                    <h2>Your Profile</h2>
-                                    <p className='panel__subtext'>Upload your resume or write a quick self-description.</p>
+                                    <h2>About You</h2>
+                                    <p className='panel__subtext'>Upload your resume, or write a few lines about yourself.</p>
                                 </div>
                             </div>
                         </div>
@@ -131,18 +131,18 @@ const Home = () => {
                                     <line x1="12" y1="16" x2="12.01" y2="16" stroke="#1a1f27" strokeWidth="2" />
                                 </svg>
                             </span>
-                            <p>Either a <strong>Resume</strong> or a <strong>Self Description</strong> is required.</p>
+                            <p>Add a <strong>resume</strong> or a short <strong>description about yourself</strong>. One is enough.</p>
                         </div>
                     </div>
                 </div>
 
                 <div className='interview-card__footer'>
-                    <span className='footer-info'>AI-Powered Strategy Generation</span>
+                    <span className='footer-info'>Questions, study plan and mock interview in one place</span>
                     <button onClick={handleGenerateReport} className='generate-btn'>
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
                         </svg>
-                        Generate My Interview Strategy
+                        Create My Interview Plan
                     </button>
                 </div>
             </div>
@@ -151,7 +151,7 @@ const Home = () => {
                 <section className='recent-reports'>
                     <div className='recent-reports__head'>
                         <h2>My Recent Interview Plans</h2>
-                        <p>Open and continue your previously generated reports.</p>
+                        <p>Open any plan you created before.</p>
                     </div>
                     <ul className='reports-list'>
                         {reports.map(report => (

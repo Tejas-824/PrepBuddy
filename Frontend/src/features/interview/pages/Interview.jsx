@@ -13,7 +13,7 @@ const NAV_ITEMS = [
         icon: <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
     },
     {
-        id: 'roadmap', label: 'Road Map',
+        id: 'roadmap', label: 'Study Plan',
         icon: <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11" /></svg>
     }
 ]
@@ -103,7 +103,7 @@ const Interview = () => {
                         ))}
 
                         <div className='nav-divider' />
-                        <p className='interview-nav__label'>AI Agents</p>
+                        <p className='interview-nav__label'>AI Tools</p>
 
                         <button className='interview-nav__item interview-nav__item--agent' onClick={() => navigate(`/mock-interview/${interviewId}`)}>
                             <span className='interview-nav__icon'>
@@ -157,7 +157,7 @@ const Interview = () => {
                     {activeNav === 'roadmap' && (
                         <section>
                             <div className='content-header'>
-                                <h2>Preparation Road Map</h2>
+                                <h2>Your Study Plan</h2>
                                 <span className='content-header__count'>{preparationPlan.length}-day plan</span>
                             </div>
                             <div className='roadmap-list'>
@@ -195,11 +195,11 @@ const Interview = () => {
                     <div className='sidebar-divider' />
 
                     <div className='agent-actions'>
-                        <p className='skill-gaps__label'>Agentic Tools</p>
+                        <p className='skill-gaps__label'>Practice Tools</p>
 
                         <AgentCard
                             title="Mock Interview"
-                            description="Live AI interview with real-time evaluation"
+                            description="Practice a real interview and get instant feedback"
                             badgeColor="violet"
                             onClick={() => navigate(`/mock-interview/${interviewId}`)}
                             icon={<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>}
@@ -207,7 +207,7 @@ const Interview = () => {
 
                         <AgentCard
                             title="Resume Builder"
-                            description="ATS-optimized resume for this job"
+                            description="A resume tailored to this job"
                             badgeColor="sky"
                             onClick={() => navigate(`/resume-builder/${interviewId}`)}
                             icon={<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>}
@@ -215,7 +215,7 @@ const Interview = () => {
 
                         <AgentCard
                             title="Cover Letter"
-                            description="Personalized letter for this role"
+                            description="A cover letter written for this role"
                             badgeColor="emerald"
                             onClick={() => navigate(`/cover-letter/${interviewId}`)}
                             icon={<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>}

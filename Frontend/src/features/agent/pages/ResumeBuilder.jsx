@@ -167,7 +167,7 @@ const ResumeBuilder = () => {
                     <div className="agent-empty">
                         <div className="agent-empty__icon">📄</div>
                         <h1>Resume Builder Agent</h1>
-                        <p>AI will build a fully tailored, ATS-optimized resume from your profile and the job description.</p>
+                        <p>AI will build a fully tailored, ATS-optimized resume from About You and the job description.</p>
                         <div className="agent-features">
                             {["ATS Optimized", "Keyword Matched", "Action Verbs", "Quantified Impact"].map(f => (
                                 <span key={f} className="agent-feature-tag">✓ {f}</span>
