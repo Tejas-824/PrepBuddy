@@ -4,9 +4,7 @@ const { GoogleGenAI } = require("@google/genai")
 const { z } = require("zod")
 const { zodToJsonSchema } = require("zod-to-json-schema")
 
-const ai = new GoogleGenAI({
-    apiKey: process.env.GOOGLE_GENAI_API_KEY
-})
+const { generate } = require("./gemini.client")
 
 const interviewReportSchema = z.object({
     matchScore: z.number(),
@@ -50,7 +48,6 @@ Job Description: ${jobDescription}
 `
 
     const response = await ai.models.generateContent({
-        model: "gemini-1.5-flash",
         contents: prompt,
         config: {
             responseMimeType: "application/json",
