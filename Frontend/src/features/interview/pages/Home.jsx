@@ -1,62 +1,105 @@
 import React, { useState, useRef } from 'react'
 import "../style/home.scss"
 import { useInterview } from '../hooks/useInterview.js'
+import { useAuth } from '../../auth/hooks/useAuth'
 import { useNavigate } from 'react-router'
+
+const MAX_FILE_SIZE = 3 * 1024 * 1024
 
 const Home = () => {
     const { loading, generateReport, reports } = useInterview()
+    const { handleLogout } = useAuth()
     const [jobDescription, setJobDescription] = useState("")
     const [selfDescription, setSelfDescription] = useState("")
     const [resumeFile, setResumeFile] = useState(null)
+    const [dragging, setDragging] = useState(false)
+    const [generating, setGenerating] = useState(false)
+    const [error, setError] = useState("")
     const fileInputRef = useRef(null)
     const navigate = useNavigate()
 
-    const handleLogout = () => {
-        localStorage.removeItem("token")
-        localStorage.removeItem("user")
+    const onLogout = async () => {
+        await handleLogout()
         navigate("/login")
     }
 
-    const handleFileChange = (e) => {
-        const file = e.target.files?.[0]
+    // One place to validate files from both click-upload and drag-drop
+    const handleFile = (file) => {
         if (!file) return
-        if (file.type !== "application/pdf") { alert("Only PDF files are allowed"); e.target.value = ""; return }
+        if (file.type !== "application/pdf") { setError("Only PDF files are allowed."); return }
+        if (file.size > MAX_FILE_SIZE) { setError("File is too large. Maximum size is 3MB."); return }
+        setError("")
         setResumeFile(file)
+    }
+
+    const handleFileChange = (e) => {
+        handleFile(e.target.files?.[0])
+        e.target.value = ""
     }
 
     const handleDrop = (e) => {
         e.preventDefault()
-        const file = e.dataTransfer.files?.[0]
-        if (!file) return
-        if (file.type !== "application/pdf") { alert("Only PDF files are allowed"); return }
-        setResumeFile(file)
+        setDragging(false)
+        handleFile(e.dataTransfer.files?.[0])
     }
 
-    const handleDragOver = (e) => e.preventDefault()
+    const handleDragOver = (e) => { e.preventDefault(); setDragging(true) }
 
     const handleGenerateReport = async () => {
-        if (!jobDescription.trim()) { alert("Job description is required"); return }
-        if (!resumeFile && !selfDescription.trim()) { alert("Please upload your resume or write a self-description"); return }
+        setError("")
+        if (!jobDescription.trim()) { setError("Please paste the job description."); return }
+        if (!resumeFile && !selfDescription.trim()) { setError("Add your resume or write a short description about yourself."); return }
 
-        const data = await generateReport({ jobDescription, selfDescription, resumeFile })
-        if (data?._id) navigate(`/interview/${data._id}`)
+        setGenerating(true)
+        try {
+            const data = await generateReport({ jobDescription, selfDescription, resumeFile })
+            if (data?._id) navigate(`/interview/${data._id}`)
+            else setError("Could not create your plan. Please try again in a moment.")
+        } finally {
+            setGenerating(false)
+        }
     }
 
-    if (loading) return <main className='loading-screen'><h1>Creating your plan, this can take a few seconds...</h1></main>
+    if (generating) return (
+        <main className='loading-screen'>
+            <div className='loading-box'>
+                <div className='home-spinner' />
+                <h1>Creating your interview plan...</h1>
+                <p>This usually takes 10 to 20 seconds. Please don't close this page.</p>
+            </div>
+        </main>
+    )
+
+    if (loading) return (
+        <main className='loading-screen'>
+            <div className='loading-box'>
+                <div className='home-spinner' />
+                <p>Loading...</p>
+            </div>
+        </main>
+    )
 
     return (
         <div className='home-page'>
-            <header className='page-header'>
-                <div className='page-header__top'>
-                    <span className='page-header__tag'>Your Free AI Interview Coach</span>
-                    <div style={{ display: "flex", gap: 10 }}>
-    <button onClick={() => navigate("/progress")} className='logout-btn'>My Progress</button>
-    <button onClick={handleLogout} className='logout-btn'>Logout</button>
-</div>
+            <header className='topbar'>
+                <div className='topbar__inner'>
+                    <div className='topbar__brand'>JobReady AI</div>
+                    <nav className='topbar__actions'>
+                        <button onClick={() => navigate("/progress")} className='topbar-link'>My Progress</button>
+                        <button onClick={onLogout} className='logout-btn'>Logout</button>
+                    </nav>
                 </div>
+            </header>
+
+            <section className='hero'>
                 <h1>Get Ready for Your <span className='highlight'>Next Interview</span></h1>
                 <p>Paste a job post and upload your resume. You get practice questions, a day-by-day study plan, and a live mock interview with feedback.</p>
-            </header>
+                <ol className='steps'>
+                    <li><span>1</span> Paste the job post</li>
+                    <li><span>2</span> Add your resume</li>
+                    <li><span>3</span> Get your plan</li>
+                </ol>
+            </section>
 
             <div className='interview-card'>
                 <div className='interview-card__body'>
@@ -76,7 +119,7 @@ const Home = () => {
                             </div>
                             <span className='badge badge--required'>Required</span>
                         </div>
-                        <textarea value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} className='panel__textarea' placeholder={`Paste the full job description here...`} maxLength={5000} />
+                        <textarea value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} className='panel__textarea' placeholder="Paste the full job description here..." maxLength={5000} />
                         <div className='panel__bottom'>
                             <span className='helper-text'>The more detail you paste, the better your questions.</span>
                             <div className='char-counter'>{jobDescription.length} / 5000 chars</div>
@@ -103,17 +146,36 @@ const Home = () => {
 
                         <div className='upload-section'>
                             <label className='section-label'>Upload Resume <span className='badge badge--best'>Best Results</span></label>
-                            <div className='dropzone' onClick={() => fileInputRef.current?.click()} onDrop={handleDrop} onDragOver={handleDragOver}>
-                                <span className='dropzone__icon'>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" />
-                                        <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" />
-                                    </svg>
-                                </span>
-                                <p className='dropzone__title'>{resumeFile?.name || 'Click to upload or drag & drop'}</p>
-                                <p className='dropzone__subtitle'>PDF only (Max 3MB)</p>
-                                <input ref={fileInputRef} hidden type='file' accept='.pdf,application/pdf' onChange={handleFileChange} />
-                            </div>
+
+                            <input ref={fileInputRef} hidden type='file' accept='.pdf,application/pdf' onChange={handleFileChange} />
+
+                            {resumeFile ? (
+                                <div className='file-chip'>
+                                    <span className='file-chip__icon'>📄</span>
+                                    <div className='file-chip__info'>
+                                        <p>{resumeFile.name}</p>
+                                        <small>{Math.round(resumeFile.size / 1024)} KB</small>
+                                    </div>
+                                    <button type='button' className='file-chip__remove' onClick={() => setResumeFile(null)}>Remove</button>
+                                </div>
+                            ) : (
+                                <div
+                                    className={`dropzone ${dragging ? 'dropzone--active' : ''}`}
+                                    onClick={() => fileInputRef.current?.click()}
+                                    onDrop={handleDrop}
+                                    onDragOver={handleDragOver}
+                                    onDragLeave={() => setDragging(false)}
+                                >
+                                    <span className='dropzone__icon'>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                            <polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" />
+                                            <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" />
+                                        </svg>
+                                    </span>
+                                    <p className='dropzone__title'>Click to upload or drag & drop</p>
+                                    <p className='dropzone__subtitle'>PDF only (Max 3MB)</p>
+                                </div>
+                            )}
                         </div>
 
                         <div className='or-divider'><span>OR</span></div>
@@ -135,6 +197,8 @@ const Home = () => {
                         </div>
                     </div>
                 </div>
+
+                {error && <div className='form-error'>{error}</div>}
 
                 <div className='interview-card__footer'>
                     <span className='footer-info'>Questions, study plan and mock interview in one place</span>
@@ -158,9 +222,9 @@ const Home = () => {
                             <li key={report._id} className='report-item' onClick={() => navigate(`/interview/${report._id}`)}>
                                 <div className='report-item__top'>
                                     <h3>{report.title || 'Untitled Position'}</h3>
-                                    <p className={`match-score ${report.matchScore >= 80 ? 'score--high' : report.matchScore >= 60 ? 'score--mid' : 'score--low'}`}>{report.matchScore}%</p>
+                                    <p className={`match-score ${report.matchScore >= 80 ? 'score--high' : report.matchScore >= 60 ? 'score--mid' : 'score--low'}`}>{report.matchScore}% match</p>
                                 </div>
-                                <p className='report-meta'>Generated on {new Date(report.createdAt).toLocaleDateString()}</p>
+                                <p className='report-meta'>Created on {new Date(report.createdAt).toLocaleDateString()}</p>
                             </li>
                         ))}
                     </ul>
