@@ -126,22 +126,30 @@ const MockInterview = () => {
     const [micError, setMicError] = useState("")
 
    const recognitionRef = useRef(null)
+   const baseTextRef = useRef("")
 
 // Appends spoken text to the answer box
 const toggleMic = () => {
-    if (listening) {
-        recognitionRef.current?.stop()
-        return
-    }
+if (listening) {
+    recognitionRef.current?.stop()
+    setListening(false)
+    // Give the browser time to deliver the last words, then force-close
+    setTimeout(() => recognitionRef.current?.abort(), 3000)
+    return
+}
     setMicError("")
     const rec = new SpeechRecognition()
     rec.lang = "en-US"
     rec.continuous = true
-    rec.interimResults = false
-    rec.onresult = (e) => {
-        const text = Array.from(e.results).slice(e.resultIndex).map(r => r[0].transcript).join(" ")
-        setAnswer(prev => (prev ? prev + " " : "") + text.trim())
-    }
+    rec.interimResults = true
+baseTextRef.current = answer
+rec.onresult = (e) => {
+    // Rebuild the full transcript so words appear live while speaking
+    let transcript = ""
+    for (let i = 0; i < e.results.length; i++) transcript += e.results[i][0].transcript
+    const base = baseTextRef.current
+    setAnswer((base ? base + " " : "") + transcript.trim())
+}
     rec.onend = () => setListening(false)
     rec.onerror = (e) => {
     const messages = {
@@ -181,7 +189,8 @@ useEffect(() => () => recognitionRef.current?.stop(), [])
     }, [session?.messages, submitting])
 
 const handleSubmit = async () => {
-    recognitionRef.current?.stop()
+    recognitionRef.current?.abort()
+setListening(false)
     if (!answer.trim() || submitting) return
     const text = answer.trim()
     setSubmitting(true)
