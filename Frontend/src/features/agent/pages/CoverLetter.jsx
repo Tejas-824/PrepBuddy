@@ -92,6 +92,7 @@ const CoverLetter = () => {
                                 <span className="agent-badge agent-badge--gray">{coverLetter.wordCount} words</span>
                             </div>
                             <div className="cl-actions">
+                                <button onClick={() => window.print()} className="agent-btn agent-btn--ghost">Download PDF</button>
                                 <button onClick={handleGenerate} className="agent-btn agent-btn--ghost">↺ Regenerate</button>
                                 <button onClick={handleCopy} className="agent-btn agent-btn--blue">
                                     {copied ? "✓ Copied!" : "⎘ Copy"}
@@ -112,7 +113,7 @@ const CoverLetter = () => {
                             <p className="cl-para">{coverLetter.bodyParagraph1}</p>
                             <p className="cl-para">{coverLetter.bodyParagraph2}</p>
                             <p className="cl-para">{coverLetter.closingParagraph}</p>
-                            <p className="cl-greeting" style={{ paddingTop: 8 }}>{coverLetter.signOff}</p>
+                            <p className="cl-greeting" style={{ paddingTop: 8, whiteSpace: "pre-line" }}>{coverLetter.signOff}</p>
                         </div>
 
                         {coverLetter.keywordsUsed?.length > 0 && (

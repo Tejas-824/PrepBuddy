@@ -1082,3 +1082,11 @@
     .resume-edu__degree { font-size: 10pt; color: #111827; }
     .resume-edu__inst, .resume-edu__year { font-size: 9pt; color: #374151; }
 }
+
+/* ─── PRINT: clean cover letter ────────────────────────────────────────────── */
+@media print {
+    .cl-meta-bar, .cl-keywords, .cl-subject { display: none !important; }
+    .cl-wrap { max-width: none; padding: 8mm 6mm 0; }
+    .cl-card { border: none; box-shadow: none; border-radius: 0; padding: 0; gap: 14px; }
+    .cl-greeting, .cl-para { font-size: 11pt; color: #111827; line-height: 1.6; }
+}
