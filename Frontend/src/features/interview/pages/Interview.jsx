@@ -75,11 +75,21 @@ const AgentCard = ({ title, description, badgeColor, onClick, icon }) => (
 
 const Interview = () => {
     const [activeNav, setActiveNav] = useState('technical')
-    const { report, loading } = useInterview()
+    const { report, loading, loadError } = useInterview()
     const { interviewId } = useParams()
     const navigate = useNavigate()
 
-    if (loading || !report) return <main className='loading-screen'><h1>Loading...</h1></main>
+    if (loadError) return (
+    <main className='loading-screen'>
+        <div className='loading-box'>
+            <h1>Plan not found</h1>
+            <p>{loadError}</p>
+            <button onClick={() => navigate("/")} className='back-link' style={{ marginTop: 16 }}>← Back to Home</button>
+        </div>
+    </main>
+)
+
+if (loading || !report) return <main className='loading-screen'><h1>Loading...</h1></main>
 
     const technicalQuestions = report.technicalQuestions || []
     const behavioralQuestions = report.behavioralQuestions || []

@@ -1,5 +1,5 @@
 import { getAllInterviewReports, generateInterviewReport, getInterviewReportById, deleteInterviewReport } from "../services/interview.api"
-import { useContext, useEffect } from "react"
+import { useContext, useEffect, useState } from "react"
 import { InterviewContext } from "../interview.context"
 import { useParams } from "react-router"
 
@@ -18,6 +18,7 @@ export const useInterview = () => {
     if (!context) throw new Error("useInterview must be used within an InterviewProvider")
 
     const { loading, setLoading, report, setReport, reports, setReports } = context
+    const [loadError, setLoadError] = useState("")
 
     const generateReport = async ({ jobDescription, selfDescription, resumeFile }) => {
         setLoading(true)
@@ -33,19 +34,24 @@ export const useInterview = () => {
         return response?.interviewReport || null
     }
 
-    const getReportById = async (id) => {
-        setLoading(true)
-        let response = null
-        try {
-            response = await getInterviewReportById(id)
-            setReport(response?.interviewReport || null)
-        } catch (error) {
-            console.log("Get Report By Id Error:", error.response?.data || error.message)
-        } finally {
-            setLoading(false)
-        }
-        return response?.interviewReport || null
+const getReportById = async (id) => {
+    setLoading(true)
+    setLoadError("")
+    let response = null
+    try {
+        response = await getInterviewReportById(id)
+        setReport(response?.interviewReport || null)
+    } catch (error) {
+        console.log("Get Report By Id Error:", error.response?.data || error.message)
+        setReport(null)
+        setLoadError(error.response?.status === 404
+            ? "This plan doesn't exist or was deleted."
+            : "Could not load this plan. Please try again.")
+    } finally {
+        setLoading(false)
     }
+    return response?.interviewReport || null
+}
 
     const getReports = async () => {
         setLoading(true)
@@ -74,5 +80,4 @@ export const useInterview = () => {
         }
     }, [interviewId])
 
-return { loading, report, reports, generateReport, getReportById, getReports, deleteReport }
-}
+return { loading, report, reports, loadError, generateReport, getReportById, getReports, deleteReport }}
