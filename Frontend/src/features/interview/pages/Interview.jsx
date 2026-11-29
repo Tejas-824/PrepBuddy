@@ -89,6 +89,10 @@ const Interview = () => {
 
     return (
         <div className='interview-page'>
+            <div className='interview-topbar'>
+    <button onClick={() => navigate("/")} className='back-link'>← Back to Home</button>
+    <button onClick={() => navigate("/progress")} className='back-link'>My Progress</button>
+</div>
             <div className='interview-layout'>
 
                 {/* LEFT NAV */}

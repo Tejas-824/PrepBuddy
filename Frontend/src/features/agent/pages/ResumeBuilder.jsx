@@ -148,17 +148,17 @@ const ResumeBuilder = () => {
         <div className="agent-page">
             <header className="agent-header">
                 <div className="agent-header__inner">
-                    <button onClick={() => navigate(-1)} className="mock-back">
+                    <button onClick={() => navigate("/interview/" + reportId)} className="mock-back">
                         <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                         </svg>
-                        Back
+                        Back to Plan
                     </button>
                     <div className="agent-header__title">
                         <span>Resume Builder</span>
                         <span className="agent-badge agent-badge--indigo">Agent</span>
                     </div>
-                    <div style={{ width: 80 }} />
+                <button onClick={() => navigate("/")} className="mock-back">Home</button>
                 </div>
             </header>
 

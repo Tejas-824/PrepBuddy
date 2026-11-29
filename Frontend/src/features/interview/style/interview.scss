@@ -410,3 +410,25 @@ $severity-low: #15803d;
   .interview-content { padding: 14px 12px; }
   .q-card__header, .q-card__body, .roadmap-day { padding-left: 12px; padding-right: 12px; }
 }
+
+.interview-topbar {
+  max-width: 1200px;
+  margin: 0 auto 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.back-link {
+  background: #ffffff;
+  border: 1px solid $border-color;
+  color: $text-secondary;
+  border-radius: 12px;
+  padding: 9px 16px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+
+  &:hover { background: $accent-soft; color: $accent; border-color: #c7d2fe; }
+}

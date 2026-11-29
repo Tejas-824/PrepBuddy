@@ -235,7 +235,7 @@ setListening(false)
         return (
             <div className="agent-loading">
                 <p className="agent-error">{error}</p>
-                <button onClick={() => navigate(-1)} className="agent-btn agent-btn--ghost">Go Back</button>
+                <button onClick={() => navigate("/interview/" + reportId)} className="agent-btn agent-btn--ghost">Go Back</button>
             </div>
         )
     }
@@ -252,7 +252,7 @@ setListening(false)
             {/* Header */}
             <header className="mock-header">
                 <div className="mock-header__inner">
-                    <button onClick={() => navigate(-1)} className="mock-back">
+                    <button onClick={() => navigate("/interview/" + reportId)} className="mock-back">
                         <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                         </svg>
