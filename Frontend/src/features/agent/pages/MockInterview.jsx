@@ -257,7 +257,6 @@ const handleSubmit = async () => {
     const messages = session.messages || []
     const progress = (session.currentQuestionNumber / session.totalQuestions) * 100
     const lastAgentMsg = [...messages].reverse().find(m => m.role === "agent")
-    const lastUserIdx = messages.map(m => m.role).lastIndexOf("user")
 
     return (
         <div className="mock-page">
@@ -319,8 +318,8 @@ const handleSubmit = async () => {
                                 {msg.role === "user" && msg.evaluation && (
                                     <EvaluationPanel
                                         evaluation={msg.evaluation}
-                                    isOpen={openEvals[i] ?? i === lastUserIdx}
-                                    onToggle={() => setOpenEvals(p => ({ ...p, [i]: !(p[i] ?? i === lastUserIdx) }))}
+isOpen={openEvals[i] || false}
+onToggle={() => setOpenEvals(p => ({ ...p, [i]: !p[i] }))}
                                     />
                                 )}
                             </div>
