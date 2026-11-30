@@ -60,14 +60,16 @@ const Home = () => {
         if (!jobDescription.trim()) { setError("Please paste the job description."); return }
         if (!resumeFile && !selfDescription.trim()) { setError("Add your resume or write a short description about yourself."); return }
 
-        setGenerating(true)
-        try {
-            const data = await generateReport({ jobDescription, selfDescription, resumeFile })
-            if (data?._id) navigate(`/interview/${data._id}`)
-            else setError("Could not create your plan. Please try again in a moment.")
-        } finally {
-            setGenerating(false)
-        }
+setGenerating(true)
+try {
+    const data = await generateReport({ jobDescription, selfDescription, resumeFile })
+    if (data?._id) navigate(`/interview/${data._id}`)
+    else setError("Could not create your plan. Please try again in a moment.")
+} catch (err) {
+    setError(err.message)
+} finally {
+    setGenerating(false)
+}
     }
 
     if (generating) return (

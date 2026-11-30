@@ -121,6 +121,8 @@ const MockInterview = () => {
     const [openEvals, setOpenEvals] = useState({})
     const [showHint, setShowHint] = useState(false)
     const [summary, setSummary] = useState(null)
+    const [submitError, setSubmitError] = useState("")
+    const startedRef = useRef(false)
     const bottomRef = useRef(null)
     const [listening, setListening] = useState(false)
     const [micError, setMicError] = useState("")
@@ -170,19 +172,23 @@ rec.onresult = (e) => {
 // Stop the mic if the user leaves the page
 useEffect(() => () => recognitionRef.current?.stop(), [])
 
-    useEffect(() => {
-        const init = async () => {
-            try {
-                const data = await startMockInterview(reportId)
-                setSession(data.session)
-            } catch (err) {
-                setError(err.response?.data?.message || "Failed to start interview.")
-            } finally {
-                setLoading(false)
-            }
+useEffect(() => {
+    // Dev StrictMode runs effects twice; this stops a duplicate start call
+    if (startedRef.current) return
+    startedRef.current = true
+
+    const init = async () => {
+        try {
+            const data = await startMockInterview(reportId)
+            setSession(data.session)
+        } catch (err) {
+            setError(err.response?.data?.message || "Failed to start interview.")
+        } finally {
+            setLoading(false)
         }
-        init()
-    }, [reportId])
+    }
+    init()
+}, [reportId])
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -190,18 +196,19 @@ useEffect(() => () => recognitionRef.current?.stop(), [])
 
 const handleSubmit = async () => {
     recognitionRef.current?.abort()
-setListening(false)
+    setListening(false)
     if (!answer.trim() || submitting) return
     const text = answer.trim()
     setSubmitting(true)
     setShowHint(false)
+    setSubmitError("")
     try {
         await submitAnswerStream(session._id, text, (event, data) => {
             // Show the user's answer + AI feedback as soon as it arrives
             if (event === "evaluation") {
                 setSession(prev => ({
                     ...prev,
-                    messages: [...prev.messages, { role: "user", content: text, evaluation: data }]
+                    messages: [...prev.messages, { role: "user", content: text, evaluation: data, temp: true }]
                 }))
                 setAnswer("")
             }
@@ -210,14 +217,18 @@ setListening(false)
                 setSession(data.session)
                 if (data.summary) setSummary(data.summary)
             }
-            if (event === "error") setError(data.message)
+            if (event === "error") throw new Error(data.message)
         })
     } catch (err) {
-        setError(err.message || "Failed to submit.")
+        // Nothing was saved on the server, so undo the preview and let the user retry
+        setSession(prev => ({ ...prev, messages: prev.messages.filter(m => !m.temp) }))
+        setAnswer(text)
+        setSubmitError(err.message || "Failed to submit. Please try again.")
     } finally {
         setSubmitting(false)
     }
 }
+
     const handleKeyDown = (e) => {
         if (e.key === "Enter" && e.ctrlKey) handleSubmit()
     }
@@ -341,6 +352,9 @@ setListening(false)
                                 )}
                             </div>
                         )}
+
+                        {submitError && <div className="agent-error-box" style={{ marginBottom: 10 }}>{submitError}</div>} 
+
                         <div className="mock-input-row">
                             <textarea
                                 value={answer}
@@ -350,6 +364,7 @@ setListening(false)
                                 rows={3}
                                 disabled={submitting}
                                 className="mock-textarea"
+                                maxLength={2000}
                             />
 
                             {SpeechRecognition && (

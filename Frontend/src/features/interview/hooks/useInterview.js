@@ -20,19 +20,19 @@ export const useInterview = () => {
     const { loading, setLoading, report, setReport, reports, setReports } = context
     const [loadError, setLoadError] = useState("")
 
-    const generateReport = async ({ jobDescription, selfDescription, resumeFile }) => {
-        setLoading(true)
-        let response = null
-        try {
-            response = await generateInterviewReport({ jobDescription, selfDescription, resumeFile })
-            setReport(response?.interviewReport || null)
-        } catch (error) {
-            console.log("Generate Report Error:", error.response?.data || error.message)
-        } finally {
-            setLoading(false)
-        }
+const generateReport = async ({ jobDescription, selfDescription, resumeFile }) => {
+    setLoading(true)
+    try {
+        const response = await generateInterviewReport({ jobDescription, selfDescription, resumeFile })
+        setReport(response?.interviewReport || null)
         return response?.interviewReport || null
+    } catch (error) {
+        // Pass the server's message up so the page can show it
+        throw new Error(error.response?.data?.message || "Could not create your plan. Please try again.")
+    } finally {
+        setLoading(false)
     }
+}
 
 const getReportById = async (id) => {
     setLoading(true)
