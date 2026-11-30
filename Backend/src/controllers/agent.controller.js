@@ -61,107 +61,6 @@ return res.status(error.status || 500).json({ message: error.message || "Interna
     }
 }
 
-async function submitAnswerController(req, res) {
-    try {
-        const { sessionId } = req.params
-        const { answer } = req.body
-
-        if (!answer?.trim()) return res.status(400).json({ message: "Answer is required." })
-
-        const session = await MockInterviewModel.findOne({ _id: sessionId, user: req.user.id }).populate("interviewReport")
-        if (!session) return res.status(404).json({ message: "Session not found." })
-        if (session.status === "completed") return res.status(400).json({ message: "Interview already completed." })
-
-        const report = session.interviewReport
-
-        const lastAgentMessage = [...session.messages].reverse().find(m => m.role === "agent")
-        if (!lastAgentMessage) return res.status(400).json({ message: "No question found to answer." })
-
-        // Agent evaluates answer
-        const evaluation = await agentEvaluateAnswer({
-            question: lastAgentMessage.content,
-            answer: answer.trim(),
-            jobDescription: report.jobDescription,
-            questionType: lastAgentMessage.questionMeta?.questionType || "general",
-            topic: lastAgentMessage.questionMeta?.topic || "General"
-        })
-
-        session.messages.push({
-            role: "user",
-            content: answer.trim(),
-            evaluation: {
-                score: evaluation.score,
-                feedback: evaluation.feedback,
-                strongAnswerExample: evaluation.strongAnswerExample,
-                keyPointsCovered: evaluation.keyPointsCovered,
-                keyPointsMissed: evaluation.keyPointsMissed
-            }
-        })
-
-        const isLastQuestion = session.currentQuestionNumber >= session.totalQuestions
-
-        if (isLastQuestion) {
-            const allEvaluations = session.messages
-                .filter(m => m.role === "user" && m.evaluation)
-                .map((m, i) => ({
-                    score: m.evaluation.score,
-                    topic: session.messages[session.messages.indexOf(m) - 1]?.questionMeta?.topic || "General"
-                }))
-
-            const conversationHistory = session.messages.map(m => ({ role: m.role, content: m.content }))
-
-            const summary = await agentGenerateInterviewSummary({
-                jobDescription: report.jobDescription,
-                conversationHistory,
-                evaluations: allEvaluations
-            })
-
-            session.summary = summary
-            session.status = "completed"
-            await session.save()
-
-            return res.status(200).json({ message: "Interview completed.", evaluation, summary, session, isCompleted: true })
-        } else {
-            const nextQuestionNumber = session.currentQuestionNumber + 1
-            const conversationHistory = session.messages.map(m => ({ role: m.role, content: m.content }))
-
-            const nextQuestion = await agentGenerateNextQuestion({
-                resume: report.resume,
-                selfDescription: report.selfDescription,
-                jobDescription: report.jobDescription,
-                conversationHistory,
-                questionNumber: nextQuestionNumber,
-                totalQuestions: session.totalQuestions
-            })
-
-            session.messages.push({
-                role: "agent",
-                content: nextQuestion.question,
-                questionMeta: {
-                    questionType: nextQuestion.questionType,
-                    topic: nextQuestion.topic,
-                    difficulty: nextQuestion.difficulty,
-                    hint: nextQuestion.hint
-                }
-            })
-
-            session.currentQuestionNumber = nextQuestionNumber
-            await session.save()
-
-            return res.status(200).json({
-                message: "Answer submitted. Next question ready.",
-                evaluation,
-                nextQuestion: { content: nextQuestion.question, questionMeta: nextQuestion },
-                session,
-                isCompleted: false
-            })
-        }
-    } catch (error) {
-        console.error("SUBMIT ANSWER ERROR:", error)
-return res.status(error.status || 500).json({ message: error.message || "Internal server error" })
-    }
-}
-
 async function getMockInterviewSessionController(req, res) {
     try {
         const { sessionId } = req.params
@@ -348,7 +247,6 @@ async function getProgressHistoryController(req, res) {
 
 module.exports = {
     startMockInterviewController,
-    submitAnswerController,
     getMockInterviewSessionController,
     getSessionsByReportController,
     buildResumeController,

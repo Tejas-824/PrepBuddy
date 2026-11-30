@@ -130,25 +130,6 @@
     gap: 12px;
     flex-wrap: wrap;
   }
-
-  &__input {
-    width: 100%;
-    padding: 12px 14px;
-    border: 1px solid #dcdfe4;
-    border-radius: 10px;
-    outline: none;
-    font-size: 14px;
-    margin-bottom: 12px;
-    background: #fff;
-
-    &:focus {
-      border-color: #6c63ff;
-    }
-  }
-}
-
-.personal-details-section {
-  margin-bottom: 20px;
 }
 
 .panel-divider {
@@ -428,10 +409,6 @@
 
   .generate-btn {
     width: 100%;
-  }
-
-  .panel {
-    padding: 22px 18px;
   }
 }
 

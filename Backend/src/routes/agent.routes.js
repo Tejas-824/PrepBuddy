@@ -6,7 +6,6 @@ const { answerSchema } = require("../validators/agent.validator")
 const { validateIdParam } = require("../middlewares/objectId.middleware")
 const {
     startMockInterviewController,
-    submitAnswerController,
     getMockInterviewSessionController,
     getSessionsByReportController,
     buildResumeController,
@@ -25,7 +24,6 @@ agentRouter.use(authUser, aiLimiter)
 
 // Mock Interview
 agentRouter.post("/mock-interview/start/:reportId", startMockInterviewController)
-agentRouter.post("/mock-interview/:sessionId/answer", validate(answerSchema), submitAnswerController)
 agentRouter.post("/mock-interview/:sessionId/answer/stream", validate(answerSchema), submitAnswerStreamController)
 agentRouter.get("/mock-interview/history", getProgressHistoryController)
 agentRouter.get("/mock-interview/:sessionId", getMockInterviewSessionController)
