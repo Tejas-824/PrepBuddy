@@ -5,6 +5,8 @@ import { useAuth } from '../../auth/hooks/useAuth'
 import { useNavigate } from 'react-router'
 
 const MAX_FILE_SIZE = 3 * 1024 * 1024
+const MIN_SELF_LENGTH = 100
+const MAX_SELF_LENGTH = 2000
 
 const Home = () => {
     const { loading, generateReport, reports, deleteReport } = useInterview()
@@ -58,7 +60,10 @@ const Home = () => {
     const handleGenerateReport = async () => {
         setError("")
         if (!jobDescription.trim()) { setError("Please paste the job description."); return }
-        if (!resumeFile && !selfDescription.trim()) { setError("Add your resume or write a short description about yourself."); return }
+        if (!resumeFile && selfDescription.trim().length < MIN_SELF_LENGTH) {
+    setError(`Please write at least ${MIN_SELF_LENGTH} characters about yourself, or upload your resume.`)
+    return
+}
 
 setGenerating(true)
 try {
@@ -194,7 +199,22 @@ try {
 
                         <div className='self-description'>
                             <label className='section-label' htmlFor='selfDescription'>Quick Self-Description</label>
-                            <textarea value={selfDescription} onChange={(e) => setSelfDescription(e.target.value)} id='selfDescription' className='panel__textarea panel__textarea--short' placeholder="Briefly describe your experience, key skills, and years of experience..." />
+<textarea
+    value={selfDescription}
+    onChange={(e) => setSelfDescription(e.target.value)}
+    id='selfDescription'
+    className='panel__textarea panel__textarea--short'
+    maxLength={MAX_SELF_LENGTH}
+    placeholder="Example: I am a final-year BCA student. I know Python and React, built a to-do app and a weather app during my course, and I am looking for a junior developer role."
+/>
+<div className='panel__bottom'>
+    <span className='helper-text'>
+        {!resumeFile && selfDescription.trim().length < MIN_SELF_LENGTH
+            ? `Write at least ${MIN_SELF_LENGTH} characters: your skills, projects and experience.`
+            : "Good. More detail gives better questions."}
+    </span>
+    <div className='char-counter'>{selfDescription.length} / {MAX_SELF_LENGTH} chars</div>
+</div>
                         </div>
 
                         <div className='info-box'>
