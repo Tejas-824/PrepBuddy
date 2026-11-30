@@ -44,6 +44,7 @@ Generate a detailed interview preparation report.
 Resume: ${resume || "Not provided"}
 Self Description: ${selfDescription || "Not provided"}
 Job Description: ${jobDescription}
+The preparationPlan must have exactly 7 days (day 1 to day 7), with 3 to 4 short tasks per day.
 `
 
     const response = await generate({
