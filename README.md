@@ -1,6 +1,6 @@
-# JobReady AI
+# PrepBuddy
 
-AI-powered interview prep. Paste a job description, upload your resume, and get a personalized question bank, a live mock interview with feedback, an ATS-optimized resume, and a cover letter.
+Your AI buddy for interview practice. Paste a job description, upload your resume, and get personalized questions, a live mock interview with feedback, a tailored resume, and a cover letter.
 
 ## Features
 

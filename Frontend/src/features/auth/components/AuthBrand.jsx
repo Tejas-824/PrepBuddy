@@ -3,7 +3,7 @@ import React from "react"
 // Left panel shared by Login and Register
 const AuthBrand = () => (
     <aside className="auth-brand">
-        <div className="auth-brand__logo">JobReady AI</div>
+<div className="auth-brand__logo">PrepBuddy</div>
         <div>
             <h2>Practice interviews. Land the offer.</h2>
             <p>Your free AI coach for the job you want.</p>

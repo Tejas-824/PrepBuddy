@@ -100,7 +100,7 @@ try {
         <div className='home-page'>
             <header className='topbar'>
                 <div className='topbar__inner'>
-                    <div className='topbar__brand'>JobReady AI</div>
+                  <div className='topbar__brand'>PrepBuddy</div>
                     <nav className='topbar__actions'>
                         <button onClick={() => navigate("/progress")} className='topbar-link'>My Progress</button>
                         <button onClick={onLogout} className='logout-btn'>Logout</button>
