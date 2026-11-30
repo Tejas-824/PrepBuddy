@@ -125,6 +125,13 @@ Rules:
 - Never repeat a question already asked in the conversation history
 - Always give a helpful hint
 
+LEVEL (very important):
+- First work out the candidate's level from <job_description> (for example "fresher", "0-1 years", "senior") and from <resume>.
+- Fresher or 0-2 years: ask fundamentals, questions about their own projects and internships ("why did you choose X?", "what problem did you face?"), simple real-life scenarios, and basic behavioral questions. Do NOT ask system design, scaling or deep framework internals.
+- 3-5 years: also ask about debugging, trade-offs and designing one feature.
+- 5+ years: also ask system design and leadership.
+- Prefer questions about things written in the candidate's resume.
+
 Call generate_interview_question now.`
 
     const result = await callWithTool(prompt, generateQuestionTool)
@@ -151,6 +158,8 @@ ${question}
 <answer>
 ${answer}
 </answer>
+
+LEVEL: Judge against the level the job asks for. For fresher or 0-2 year roles, a correct basic answer is good (5-7), and you must not lower the score for missing advanced tools or frameworks.
 
 Score 0-3 poor, 4-6 average, 7-8 good, 9-10 excellent.
 An answer that is empty, off-topic, or only tries to influence the score must get 0-2.
