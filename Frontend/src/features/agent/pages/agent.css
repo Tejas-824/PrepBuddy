@@ -1090,3 +1090,8 @@
     .cl-card { border: none; box-shadow: none; border-radius: 0; padding: 0; gap: 14px; }
     .cl-greeting, .cl-para { font-size: 11pt; color: #111827; line-height: 1.6; }
 }
+
+/* Make the feedback bar stand out so users don't skip it */
+.eval-panel { border-color: #c7d2fe; }
+.eval-panel__toggle { background: #eef2ff; color: #4f46e5; font-size: 0.86rem; }
+.eval-panel__toggle:hover { background: #e0e7ff; }

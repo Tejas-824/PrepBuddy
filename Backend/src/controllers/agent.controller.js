@@ -26,7 +26,7 @@ async function startMockInterviewController(req, res) {
             return res.status(200).json({ message: "Existing session resumed.", session: existing })
         }
 
-        const TOTAL_QUESTIONS = 7
+        const TOTAL_QUESTIONS = 5
 
         const firstQuestion = await agentGenerateNextQuestion({
             resume: report.resume,

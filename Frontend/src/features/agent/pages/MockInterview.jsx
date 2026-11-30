@@ -20,7 +20,7 @@ const EvaluationPanel = ({ evaluation, isOpen, onToggle }) => {
     return (
         <div className="eval-panel">
             <button onClick={onToggle} className="eval-panel__toggle">
-                <span>View AI Feedback</span>
+                <span>📊 Your score: <strong>{evaluation.score}/10</strong> · See feedback and a sample answer</span>
                 <svg className={`eval-chevron ${isOpen ? "eval-chevron--open" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
@@ -257,6 +257,7 @@ const handleSubmit = async () => {
     const messages = session.messages || []
     const progress = (session.currentQuestionNumber / session.totalQuestions) * 100
     const lastAgentMsg = [...messages].reverse().find(m => m.role === "agent")
+    const lastUserIdx = messages.map(m => m.role).lastIndexOf("user")
 
     return (
         <div className="mock-page">
@@ -318,8 +319,8 @@ const handleSubmit = async () => {
                                 {msg.role === "user" && msg.evaluation && (
                                     <EvaluationPanel
                                         evaluation={msg.evaluation}
-                                        isOpen={openEvals[i] || false}
-                                        onToggle={() => setOpenEvals(p => ({ ...p, [i]: !p[i] }))}
+                                    isOpen={openEvals[i] ?? i === lastUserIdx}
+                                    onToggle={() => setOpenEvals(p => ({ ...p, [i]: !(p[i] ?? i === lastUserIdx) }))}
                                     />
                                 )}
                             </div>

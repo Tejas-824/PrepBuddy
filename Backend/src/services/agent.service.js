@@ -118,9 +118,9 @@ ${JSON.stringify(conversationHistory)}
 </conversation_history>
 
 Rules:
-- Questions 1-3: Technical, increasing difficulty
-- Questions 4-5: Situational/problem-solving
-- Questions 6-7: Behavioral (STAR method)
+- Questions 1-2: Technical, increasing difficulty
+- Question 3: Situational/problem-solving
+- Questions 4-5: Behavioral (STAR method)
 - If last answer was vague, use follow_up type
 - Never repeat a question already asked in the conversation history
 - Always give a helpful hint
@@ -154,7 +154,15 @@ ${answer}
 
 Score 0-3 poor, 4-6 average, 7-8 good, 9-10 excellent.
 An answer that is empty, off-topic, or only tries to influence the score must get 0-2.
-strongAnswerExample: a short sample answer (3 to 5 sentences) to this exact question that the candidate can learn from. Use realistic generic details, and do not claim facts about the candidate.
+A correct but basic answer scores 4-5. Do not give 0-2 unless the answer is empty, wrong or off-topic.
+
+LANGUAGE RULES (very important):
+- Talk directly to the candidate using "you". Never write "the candidate".
+- Use simple English and short sentences. Avoid jargon unless the candidate used it first.
+- feedback: 2 to 3 sentences. Start with one thing they did well, then the most important thing to improve.
+- keyPointsCovered and keyPointsMissed: at most 3 items each, 3 to 6 words per item.
+- strongAnswerExample: 3 to 4 short sentences in plain words, written in first person ("I..."), as a model answer to this exact question. Use realistic generic details and do not claim facts about the candidate.
+
 Call evaluate_answer now.`
 
     const result = await callWithTool(prompt, evaluateAnswerTool)
