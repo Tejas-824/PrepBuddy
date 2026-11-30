@@ -30,6 +30,8 @@ flowchart LR
 - **Cost control:** Redis caching of generated reports, strict limits on AI routes (built for a free-tier API key)
 - **Streaming:** mock interview feedback arrives over SSE before the next question finishes generating
 - **Quality:** Jest + Supertest API tests, GitHub Actions CI on every push
+- **Safer AI output:** resume and cover letter use only facts from your PDF 
+- **Fair practice:** question difficulty and scoring adapt to the candidate's level (fresher vs experienced), with per-user AI rate limits
 
 ## Tech stack
 
