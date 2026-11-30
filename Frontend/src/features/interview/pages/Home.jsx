@@ -266,11 +266,11 @@ try {
                 </section>
             )}
 
-            <footer className='page-footer'>
-                <a href='#'>Privacy Policy</a>
-                <a href='#'>Terms of Service</a>
-                <a href='#'>Help Center</a>
-            </footer>
+<footer className='page-footer'>
+    <span>Built by Me</span>
+    <a href='https://github.com/your-username' target='_blank' rel='noreferrer'>GitHub</a>
+    <a href='https://www.linkedin.com/in/your-username' target='_blank' rel='noreferrer'>LinkedIn</a>
+</footer>
         </div>
     )
 }
